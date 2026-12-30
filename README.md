@@ -1,4 +1,4 @@
-![image](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![image](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white}) ![image](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![image](https://img.shields.io/badge/Express%20js-000000?style=for-the-badge&logo=express&logoColor=white)
+![image](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![image](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white) ![image](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![image](https://img.shields.io/badge/Express%20js-000000?style=for-the-badge&logo=express&logoColor=white)
 
 # Muscle Lib
 
@@ -35,23 +35,46 @@ Este projeto visa auxiliar iniciantes em musculação a descobrir novos exercíc
 ### Instruções
 
 1. Clone o repositório:
+
    ```bash
-   git clone https://github.com/Programador-jr/MuscleLib.git
+   git clone https://github.com/MuscleLib/MuscleLib.git
+   cd MuscleLib
    ```
 
 2. Instale as dependências:
 
    ```bash
-   npm install
+   npm ci
    ```
 
-3. Inicie o servidor backend:
+3. Inicie o site:
 
    ```bash
    npm run dev
    ```
-   
-Abra o navegador e acesse `http://localhost:8080`.
+
+Abra o navegador e acesse `http://localhost:3000`. Para usar outra porta, copie `.env.example` para `.env` e mude `PORT`.
+
+### API
+
+O servidor deste repositório só entrega as páginas. Os exercícios vêm da [MuscleLib API](https://github.com/MuscleLib/musclelib-api), um serviço separado.
+
+| Ambiente | API usada |
+|---|---|
+| Produção | `https://libapi.vercel.app`, definida em `public/js/config.js` |
+| Local | A mesma de produção, sem configurar nada |
+| Local, com a sua API | `API_URL=http://localhost:5000` no `.env` |
+
+O site publicado na Vercel é estático e não lê o `.env`: para mudar a API de produção, edite `public/js/config.js`.
+
+## Testes
+
+```bash
+npx playwright install chromium   # só na primeira vez
+npm test
+```
+
+`npm test` roda tudo. `npm run test:unit` roda só os testes de código, e `npm run test:browser`, só os que abrem o navegador. Nenhum deles usa a API de verdade. Para usar um navegador já instalado, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. O GitHub Actions roda a mesma suíte em cada pull request.
 
 ## Como Contribuir
 
@@ -61,15 +84,15 @@ Abra o navegador e acesse `http://localhost:8080`.
    ```bash
    git checkout -b minha-nova-feature
    ```
-4. Faça suas alterações e commite-as:
+3. Faça suas alterações e commite-as:
    ```bash
    git commit -m "Adicionando uma nova funcionalidade"
    ```
-5. Push para sua branch:
+4. Faça push para sua branch:
    ```bash
    git push origin minha-nova-feature
    ```
-6. Abra um pull request no GitHub.
+5. Abra um pull request no GitHub.
 
 ## Licença
 

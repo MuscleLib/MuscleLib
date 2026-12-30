@@ -585,6 +585,8 @@ function loadScript(relativePath, context) {
         context.testFetchWrapped = true;
     }
     context.Image ||= class Image {};
+    // The page loads the address of the API before script.js.
+    if (path.basename(relativePath) === 'script.js') loadScript('public/js/config.js', context);
     const filePath = path.join(__dirname, '..', relativePath);
     const source = fs.readFileSync(filePath, 'utf8');
     vm.runInNewContext(source, context, { filename: filePath });
@@ -985,7 +987,7 @@ async function main() {
     });
 }
 
-module.exports = { createElement, createSearchEnvironment, createFilterScriptEnvironment, loadScript, flushPromises };
+module.exports = { createElement, createScriptEnvironment, createSearchEnvironment, createFilterScriptEnvironment, loadScript, flushPromises };
 
 if (require.main === module) {
     for (const file of fs.readdirSync(__dirname)) {

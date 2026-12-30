@@ -1,16 +1,30 @@
 require('dotenv').config();
 const express = require("express");
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const DEFAULT_PORT = 3000;
 
-// Middleware
-app.use(express.json());
-app.use(express.static("public"));
+function createApp({ apiUrl } = {}) {
+  const app = express();
 
+  // API_URL replaces public/js/config.js. Without it, the page uses the production API.
+  if (apiUrl) {
+    const address = new URL(apiUrl).href.replace(/\/+$/, "");
+    app.get("/js/config.js", (req, res) => {
+      res.type("application/javascript").set("Cache-Control", "no-store");
+      res.send(`const apiBaseUrl = ${JSON.stringify(address)};\n`);
+    });
+  }
+
+  app.use(express.static("public"));
+  return app;
+}
 
 // Iniciando o servidor
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta ${PORT}`);
-});
-  
+if (require.main === module) {
+  const port = process.env.PORT || DEFAULT_PORT;
+  createApp({ apiUrl: process.env.API_URL }).listen(port, () => {
+    console.log(`Site em http://localhost:${port}`);
+  });
+}
+
+module.exports = { createApp };

@@ -15,7 +15,7 @@ async function main() {
             });
             await page.goto('http://musclelib.test/');
             for (const file of ['css/styles.css', 'css/responsive.css']) await page.addStyleTag({ content: fs.readFileSync(path.join(__dirname, '../public', file), 'utf8') });
-            for (const file of ['js/components/navbar.js', 'js/script.js', 'js/components/search.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname, '../public', file), 'utf8') });
+            for (const file of ['js/components/navbar.js', 'js/config.js', 'js/script.js', 'js/components/search.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname, '../public', file), 'utf8') });
             for (const [language, names] of [
                 ['pt', { filters: 'Filtros', search: 'Pesquisar', theme: 'Alternar tema', language: 'Idioma' }],
                 ['en', { filters: 'Filters', search: 'Search', theme: 'Toggle theme', language: 'Language' }],
