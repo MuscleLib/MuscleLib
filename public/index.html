@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="pageTitle">Biblioteca de Exercícios</title>
+    <meta name="description" content="Biblioteca com 873 exercícios de musculação, cardio e alongamento, com imagens e instruções. Busque pelo nome e filtre por músculo, equipamento e nível.">
+    <link rel="canonical" href="https://musclelib.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MuscleLib">
+    <meta property="og:title" content="Biblioteca de Exercícios | MuscleLib">
+    <meta property="og:description" content="Biblioteca com 873 exercícios de musculação, cardio e alongamento, com imagens e instruções. Busque pelo nome e filtre por músculo, equipamento e nível.">
+    <meta property="og:url" content="https://musclelib.vercel.app/">
+    <meta property="og:locale" content="pt_BR">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="/css/styles.css">
@@ -15,19 +23,19 @@
         <section class="library-hero" aria-labelledby="library-title">
             <div>
                 <p class="controls-kicker mb-1" data-i18n="controlsKicker">Biblioteca</p>
-                <h1 id="library-title" data-i18n="controlsTitle" class="mb-0">Exercicios</h1>
+                <h1 id="library-title" data-i18n="controlsTitle" class="mb-0">Exercícios</h1>
             </div>
             <p id="filter-status" class="filter-status fw-semibold mb-0" aria-live="polite"></p>
         </section>
 
         <section id="filter-panel" class="controls-panel" aria-label="Exercise filters" hidden>
             <div id="filter-options" class="filter-options" hidden>
-                <div class="filter-grid row g-3" aria-label="Opcoes de filtro">
+                <div class="filter-grid row g-3" aria-label="Opções de filtro">
                     <div class="filter-col col-12 col-md-6 col-lg-4">
                         <label class="filter-field">
-                            <span data-i18n="muscleLabel">Musculo</span>
+                            <span data-i18n="muscleLabel">Músculo</span>
                             <select id="filter-primaryMuscles" class="filter-select form-select" data-filter="primaryMuscles">
-                                <option value="" data-i18n="allMuscles">Todos os musculos</option>
+                                <option value="" data-i18n="allMuscles">Todos os músculos</option>
                             </select>
                         </label>
                     </div>
@@ -61,18 +69,18 @@
 
                     <div class="filter-col col-12 col-md-6 col-lg-4">
                         <label class="filter-field">
-                            <span data-i18n="forceLabel">Forca</span>
+                            <span data-i18n="forceLabel">Força</span>
                             <select id="filter-force" class="filter-select form-select" data-filter="force">
-                                <option value="" data-i18n="allForces">Todas as forcas</option>
+                                <option value="" data-i18n="allForces">Todas as forças</option>
                             </select>
                         </label>
                     </div>
 
                     <div class="filter-col col-12 col-md-6 col-lg-4">
                         <label class="filter-field">
-                            <span data-i18n="secondaryMuscleLabel">Musculo secundario</span>
+                            <span data-i18n="secondaryMuscleLabel">Músculo secundário</span>
                             <select id="filter-secondaryMuscles" class="filter-select form-select" data-filter="secondaryMuscles">
-                                <option value="" data-i18n="allSecondaryMuscles">Todos os secundarios</option>
+                                <option value="" data-i18n="allSecondaryMuscles">Todos os secundários</option>
                             </select>
                         </label>
                     </div>
@@ -88,8 +96,12 @@
         </section>
 
         <div id="request-errors"></div>
-        <div id="exercises-container"><!-- Aqui os exercicios serao carregados via JavaScript --></div>
-        <div id="loading-indicator" style="display: none;">Carregando mais exercicios...</div>
+        <div id="exercises-container"><!-- Aqui os exercícios serão carregados via JavaScript --></div>
+        <div id="search-pagination" class="search-pagination" hidden>
+            <p id="search-count" class="mb-0" aria-live="polite"></p>
+            <button id="load-more" class="btn btn-outline-secondary" type="button" data-i18n="loadMore">Carregar mais</button>
+        </div>
+        <div id="loading-indicator" style="display: none;">Carregando mais exercícios...</div>
     </main>
 
     <div id="backToTop" class="back-to-top">

@@ -1,7 +1,18 @@
 let searchTimeoutId;
 let searchController;
+let currentSearchQuery = '';
+const searchPageSize = 50;
 
-async function searchExercises(query) {
+function buildSearchUrl(query, page) {
+    const language = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'pt';
+    const filters = typeof getActiveFilters === 'function' ? getActiveFilters() : {};
+    const params = Object.entries({ lang: language, query, page, limit: searchPageSize, ...filters })
+        .filter(([, value]) => value !== '')
+        .map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
+    return `${apiBaseUrl}/api/exercises/search?${params.join('&')}`;
+}
+
+async function searchExercises(query, page = 0) {
     const controller = new AbortController();
     try {
         if (searchController) {
@@ -10,8 +21,7 @@ async function searchExercises(query) {
 
         searchController = controller;
         document.dispatchEvent(new CustomEvent('searchStarted'));
-        const language = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'pt';
-        const response = await fetch(`${apiBaseUrl}/api/exercises/search?lang=${language}&query=${encodeURIComponent(query)}`, {
+        const response = await fetch(buildSearchUrl(query, page), {
             signal: controller.signal,
         });
         if (controller.signal.aborted) return;
@@ -23,21 +33,35 @@ async function searchExercises(query) {
         const data = await response.json();
         if (controller.signal.aborted) return;
 
-        if (data.exercises && data.exercises.length > 0) {
-            document.dispatchEvent(new CustomEvent('searchResults', { detail: data.exercises }));
-        } else {
-            document.dispatchEvent(new CustomEvent('searchResults', { detail: [] }));
-        }
+        // A search without matches returns only a message.
+        const exercises = data.exercises || [];
+        document.dispatchEvent(new CustomEvent('searchResults', {
+            detail: {
+                exercises,
+                page,
+                total: data.total ?? exercises.length,
+                loadMore: () => searchExercises(query, page + 1),
+            },
+        }));
     } catch (error) {
         if (error.name === 'AbortError' || controller.signal.aborted) {
             return;
         }
 
         console.error('Erro ao buscar exercicios:', error);
-        document.dispatchEvent(new CustomEvent('searchError', { detail: { retry: () => searchExercises(query) } }));
+        document.dispatchEvent(new CustomEvent('searchError', { detail: { retry: () => searchExercises(query, page) } }));
     } finally {
         if (searchController === controller) searchController = null;
     }
+}
+
+// Runs the current search again, for example with other filters.
+// Returns false when there is no search to repeat.
+function repeatSearch() {
+    if (!currentSearchQuery) return false;
+    clearTimeout(searchTimeoutId);
+    searchExercises(currentSearchQuery);
+    return true;
 }
 
 function clearSearchResults() {
@@ -100,6 +124,7 @@ function createSearchBar() {
     searchInput.addEventListener('input', (e) => {
         const query = e.target.value.trim().toLowerCase();
 
+        currentSearchQuery = query;
         clearTimeout(searchTimeoutId);
         if (searchController) searchController.abort();
         document.dispatchEvent(new CustomEvent('searchStarted'));
@@ -121,6 +146,7 @@ function createSearchBar() {
     document.addEventListener('languageChanged', () => {
         clearTimeout(searchTimeoutId);
         if (searchController) searchController.abort();
+        currentSearchQuery = '';
         searchInput.value = '';
         searchInput.placeholder = getSearchPlaceholder();
         collapseSearch();
