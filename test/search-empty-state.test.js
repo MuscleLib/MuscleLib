@@ -11,7 +11,7 @@ test('a successful search with no matches renders an empty state instead of the 
     await flushPromises();
     const event = search.dispatchedEvents.at(-1);
     assert.equal(event.type, 'searchResults');
-    assert.equal(event.detail.length, 0);
+    assert.equal(event.detail.exercises.length, 0);
     assert.equal(search.dispatchedEvents.some(e => e.type === 'clearSearchResults'), false);
 
     const catalogue = createFilterScriptEnvironment();

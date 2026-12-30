@@ -3,7 +3,6 @@ const exercisesPerPage = 50;
 let loading = false;
 let hasMoreExercises = true;
 let isShowingSearchResults = false;
-let searchResults = [];
 const currentHostname =
   typeof window !== "undefined" && window.location
     ? window.location.hostname
@@ -68,37 +67,39 @@ const uiText = {
   pt: {
     pageTitle: "Biblioteca de Exercícios",
     controlsKicker: "Biblioteca",
-    controlsTitle: "Exercicios",
+    controlsTitle: "Exercícios",
     languageLabel: "Idioma",
     searchAction: "Pesquisar",
     themeLabel: "Alternar tema",
-    muscleLabel: "Musculo",
-    secondaryMuscleLabel: "Musculo secundario",
+    muscleLabel: "Músculo",
+    secondaryMuscleLabel: "Músculo secundário",
     difficultyLabel: "Dificuldade",
     equipmentLabel: "Equipamento",
     categoryLabel: "Categoria",
     forceLabel: "Força",
-    allMuscles: "Todos os musculos",
-    allSecondaryMuscles: "Todos os secundarios",
+    allMuscles: "Todos os músculos",
+    allSecondaryMuscles: "Todos os secundários",
     allDifficulties: "Todas as dificuldades",
     allEquipment: "Todos os equipamentos",
     allCategories: "Todas as categorias",
     allForces: "Todas as forças",
     filterToggle: "Filtros",
     clearFilters: "Limpar filtros",
-    loadingMore: "Carregando mais exercicios...",
+    loadingMore: "Carregando mais exercícios...",
+    loadMore: "Carregar mais",
+    searchCount: "{shown} de {total} exercícios",
     loadingOptions: "Carregando filtros...",
-    noResults: "Nenhum exercicio encontrado com estes filtros.",
+    noResults: "Nenhum exercício encontrado com estes filtros.",
     activeFilters: "Filtros ativos",
-    level: "Nivel",
+    level: "Nível",
     category: "Categoria",
     force: "Força",
     equipment: "Equipamento",
-    primaryMuscles: "Musculo principal",
-    secondaryMuscles: "Musculos secundarios",
+    primaryMuscles: "Músculo principal",
+    secondaryMuscles: "Músculos secundários",
     none: "Nenhum",
-    showInstructions: "Mostrar instrucoes",
-    searchOptions: "Buscar opcoes...",
+    showInstructions: "Mostrar instruções",
+    searchOptions: "Buscar opções...",
     filterError: "Não foi possível carregar os filtros.",
     exerciseError: "Não foi possível carregar os exercícios. Os resultados anteriores foram mantidos.",
     searchError: "Não foi possível concluir a pesquisa. Tente novamente.",
@@ -126,6 +127,8 @@ const uiText = {
     filterToggle: "Filters",
     clearFilters: "Clear filters",
     loadingMore: "Loading more exercises...",
+    loadMore: "Load more",
+    searchCount: "{shown} of {total} exercises",
     loadingOptions: "Loading filters...",
     noResults: "No exercises found with these filters.",
     activeFilters: "Active filters",
@@ -165,6 +168,8 @@ const uiText = {
     filterToggle: "Filtros",
     clearFilters: "Limpiar filtros",
     loadingMore: "Cargando más ejercicios...",
+    loadMore: "Cargar más",
+    searchCount: "{shown} de {total} ejercicios",
     loadingOptions: "Cargando filtros...",
     noResults: "No se encontraron ejercicios con estos filtros.",
     activeFilters: "Filtros activos",
@@ -508,27 +513,6 @@ function formatList(value) {
     : getText("none");
 }
 
-function matchesActiveFilters(exercise) {
-  return filterFields.every((field) => {
-    if (!activeFilters[field]) {
-      return true;
-    }
-
-    const value = normalizeLocalizedValue(exercise[field]);
-
-    if (Array.isArray(value)) {
-      return value.some(
-        (item) => item.toLowerCase() === activeFilters[field].toLowerCase(),
-      );
-    }
-
-    return (
-      typeof value === "string" &&
-      value.toLowerCase() === activeFilters[field].toLowerCase()
-    );
-  });
-}
-
 function displayExercises(exercises) {
     const container = document.getElementById('exercises-container');
 
@@ -656,11 +640,12 @@ function displayExercises(exercises) {
 }
 
 function reloadExercises() {
-  if (isShowingSearchResults) {
-    renderSearchResults();
+  // The API applies the filters to every match, not only to the loaded page.
+  if (typeof repeatSearch === "function" && repeatSearch()) {
     return;
   }
   isShowingSearchResults = false;
+  updateSearchPagination();
   hasMoreExercises = true;
   currentPage = 0;
   clearRequestError("search");
@@ -697,7 +682,6 @@ function initFilterControls() {
 
   languageSelect.addEventListener("change", () => {
     isShowingSearchResults = false;
-    searchResults = [];
     currentLanguage = languageSelect.value;
     if (typeof localStorage !== "undefined") {
       localStorage.setItem("musclelib-language", currentLanguage);
@@ -746,22 +730,36 @@ window.addEventListener('scroll', () => {
     }
 });
 
-function renderSearchResults() {
-    resetExercisesContainer();
+function updateSearchPagination(total = 0, loadMore = null) {
+    const pagination = document.getElementById('search-pagination');
+    if (!pagination) return;
 
-    const filteredResults = searchResults.filter(matchesActiveFilters);
+    pagination.hidden = total === 0;
+    document.getElementById('search-count').textContent = getText('searchCount')
+        .replace('{shown}', renderedCardCount)
+        .replace('{total}', total);
 
-    if (filteredResults.length > 0) {
-      displayExercises(filteredResults);
-    } else {
-      showEmptyState();
-    }
+    const button = document.getElementById('load-more');
+    button.hidden = renderedCardCount >= total;
+    button.disabled = false;
+    button.onclick = () => {
+        button.disabled = true;
+        loadMore();
+    };
 }
 
 document.addEventListener('searchResults', (e) => {
+    const { exercises, page, total, loadMore } = e.detail;
     isShowingSearchResults = true;
-    searchResults = e.detail;
-    renderSearchResults();
+
+    if (page === 0) resetExercisesContainer();
+    if (exercises.length > 0) {
+        displayExercises(exercises);
+    } else if (page === 0) {
+        showEmptyState();
+    }
+    // An empty later page means there is nothing left to load.
+    updateSearchPagination(exercises.length > 0 ? total : renderedCardCount, loadMore);
 });
 
 function stopCatalogueRequest() {
@@ -779,12 +777,13 @@ document.addEventListener('languageChanged', () => {
 });
 
 document.addEventListener('searchError', (e) => {
+    const button = document.getElementById('load-more');
+    if (button) button.disabled = false;
     showRequestError("search", "searchError", e.detail.retry);
 });
 
 document.addEventListener('clearSearchResults', () => {
     isShowingSearchResults = false;
-    searchResults = [];
     reloadExercises();
 });
 

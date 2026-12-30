@@ -633,17 +633,21 @@ async function main() {
         const initialCard = env.exercisesContainer.children[0];
         env.document.dispatchEvent({
             type: 'searchResults',
-            detail: [{
-                name: 'Squat',
-                images: ['/squat/0.jpg'],
-                level: 'beginner',
-                category: 'strength',
-                force: 'push',
-                equipment: null,
-                primaryMuscles: ['legs'],
-                secondaryMuscles: [],
-                instructions: ['Step 1'],
-            }],
+            detail: {
+                exercises: [{
+                    name: 'Squat',
+                    images: ['/squat/0.jpg'],
+                    level: 'beginner',
+                    category: 'strength',
+                    force: 'push',
+                    equipment: null,
+                    primaryMuscles: ['legs'],
+                    secondaryMuscles: [],
+                    instructions: ['Step 1'],
+                }],
+                page: 0,
+                total: 1,
+            },
         });
 
         env.window.scrollY = 200;
@@ -720,7 +724,7 @@ async function main() {
 
         assert.equal(env.fetchCalls.length, 1);
         assert.equal(env.dispatchedEvents.at(-1).type, 'searchResults');
-        assert.equal(env.dispatchedEvents.at(-1).detail.length, 0);
+        assert.equal(env.dispatchedEvents.at(-1).detail.exercises.length, 0);
     });
 
     await runTest('search.js reports a search error when API response is not ok', async () => {
@@ -915,100 +919,14 @@ async function main() {
 
         env.document.dispatchEvent({
             type: 'searchResults',
-            detail: [
+            detail: { exercises: [
                 { name: 'Push Up', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['chest'], secondaryMuscles: [], instructions: [] },
                 { name: 'Squat', images: [], level: 'intermediate', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['legs'], secondaryMuscles: [], instructions: [] },
-            ],
+            ], page: 0, total: 2 },
         });
 
         const cards = env.exercisesContainer.children.filter((c) => c.className === 'exercise-card');
         assert.equal(cards.length, 2);
-    });
-
-    await runTest('script.js searchResults filters results by active string field (level)', async () => {
-        const env = createFilterScriptEnvironment();
-
-        loadScript(path.join('public', 'js', 'script.js'), env.context);
-        await flushPromises();
-
-        env.filterSelects.level.value = 'beginner';
-        env.filterSelects.level.dispatchEvent({ type: 'change' });
-        await flushPromises();
-
-        env.document.dispatchEvent({
-            type: 'searchResults',
-            detail: [
-                { name: 'Push Up', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['chest'], secondaryMuscles: [], instructions: [] },
-                { name: 'Squat', images: [], level: 'intermediate', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['legs'], secondaryMuscles: [], instructions: [] },
-            ],
-        });
-
-        const cards = env.exercisesContainer.children.filter((c) => c.className === 'exercise-card');
-        assert.equal(cards.length, 1, 'only the beginner exercise should pass the filter');
-    });
-
-    await runTest('script.js searchResults filters results by active array field (primaryMuscles)', async () => {
-        const env = createFilterScriptEnvironment();
-
-        loadScript(path.join('public', 'js', 'script.js'), env.context);
-        await flushPromises();
-
-        env.filterSelects.primaryMuscles.value = 'chest';
-        env.filterSelects.primaryMuscles.dispatchEvent({ type: 'change' });
-        await flushPromises();
-
-        env.document.dispatchEvent({
-            type: 'searchResults',
-            detail: [
-                { name: 'Push Up', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['chest'], secondaryMuscles: [], instructions: [] },
-                { name: 'Squat', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['legs'], secondaryMuscles: [], instructions: [] },
-            ],
-        });
-
-        const cards = env.exercisesContainer.children.filter((c) => c.className === 'exercise-card');
-        assert.equal(cards.length, 1, 'only the chest exercise should pass the filter');
-    });
-
-    await runTest('script.js searchResults filter matching is case-insensitive', async () => {
-        const env = createFilterScriptEnvironment();
-
-        loadScript(path.join('public', 'js', 'script.js'), env.context);
-        await flushPromises();
-
-        env.filterSelects.level.value = 'BEGINNER';
-        env.filterSelects.level.dispatchEvent({ type: 'change' });
-        await flushPromises();
-
-        env.document.dispatchEvent({
-            type: 'searchResults',
-            detail: [
-                { name: 'Push Up', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['chest'], secondaryMuscles: [], instructions: [] },
-            ],
-        });
-
-        const cards = env.exercisesContainer.children.filter((c) => c.className === 'exercise-card');
-        assert.equal(cards.length, 1, 'BEGINNER filter should match beginner exercise');
-    });
-
-    await runTest('script.js searchResults shows empty state when active filter removes all results', async () => {
-        const env = createFilterScriptEnvironment();
-
-        loadScript(path.join('public', 'js', 'script.js'), env.context);
-        await flushPromises();
-
-        env.filterSelects.level.value = 'advanced';
-        env.filterSelects.level.dispatchEvent({ type: 'change' });
-        await flushPromises();
-
-        env.document.dispatchEvent({
-            type: 'searchResults',
-            detail: [
-                { name: 'Push Up', images: [], level: 'beginner', category: 'strength', force: 'push', equipment: null, primaryMuscles: ['chest'], secondaryMuscles: [], instructions: [] },
-            ],
-        });
-
-        const emptyState = env.exercisesContainer.children.find((c) => c.className === 'empty-state');
-        assert.ok(emptyState, 'empty state should be shown when filter removes all search results');
     });
 
     await runTest('script.js clear button resets all filters and reloads without filter params', async () => {
