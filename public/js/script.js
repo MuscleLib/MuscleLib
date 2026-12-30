@@ -3,16 +3,6 @@ const exercisesPerPage = 50;
 let loading = false;
 let hasMoreExercises = true;
 let isShowingSearchResults = false;
-const currentHostname =
-  typeof window !== "undefined" && window.location
-    ? window.location.hostname
-    : "";
-const apiBaseUrl =
-  currentHostname === "localhost" ||
-  currentHostname === "127.0.0.1" ||
-  currentHostname === "192.168.1.2"
-    ? `http://${currentHostname === "192.168.1.2" ? currentHostname : "localhost"}:5000`
-    : "https://libapi.vercel.app";
 let renderedCardCount = 0;
 let filterOptionsRequestId = 0;
 let exerciseRequestId = 0;
@@ -41,12 +31,6 @@ async function cachedFetch(url) {
   }
 }
 
-function preloadImages(urls) {
-  urls.forEach((url) => {
-    const img = new Image();
-    img.src = url;
-  });
-}
 const storedLanguage =
   typeof localStorage !== "undefined"
     ? localStorage.getItem("musclelib-language")
@@ -545,12 +529,40 @@ function displayExercises(exercises) {
                 toggleIcon.setAttribute('aria-hidden', 'true');
                 imgWrapper.appendChild(toggleIcon);
 
-                preloadImages(imageUrls.slice(1));
+                // The other photos are only downloaded when asked for.
+                const loadedImages = new Set([imageUrls[0]]);
+                let isLoadingImage = false;
+
+                const showNextImage = () => {
+                    currentImageIndex = (currentImageIndex + 1) % imageUrls.length;
+                    img.src = imageUrls[currentImageIndex];
+                };
 
                 img.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    currentImageIndex = (currentImageIndex + 1) % imageUrls.length;
-                    img.src = imageUrls[currentImageIndex];
+                    if (isLoadingImage) return;
+
+                    const nextUrl = imageUrls[(currentImageIndex + 1) % imageUrls.length];
+                    if (loadedImages.has(nextUrl)) {
+                        showNextImage();
+                        return;
+                    }
+
+                    // The current photo stays, with the icon spinning, until the next one is ready.
+                    const nextImage = new Image();
+                    const finish = () => {
+                        isLoadingImage = false;
+                        toggleIcon.classList.remove('fa-spin');
+                    };
+                    nextImage.onload = () => {
+                        finish();
+                        loadedImages.add(nextUrl);
+                        showNextImage();
+                    };
+                    nextImage.onerror = finish;
+                    isLoadingImage = true;
+                    toggleIcon.classList.add('fa-spin');
+                    nextImage.src = nextUrl;
                 });
             }
 
