@@ -7,7 +7,7 @@ Este projeto visa auxiliar iniciantes em musculação a descobrir novos exercíc
 ## Funcionalidades
 
 - **Biblioteca de Exercícios**: Visualização de uma lista de exercícios com informações detalhadas.
-- **Animações**: mais de 290 exercícios têm uma animação em 3D, carregada só quando a pessoa pede.
+- **Animações**: 300 exercícios têm uma animação em 3D, carregada só quando a pessoa pede.
 - **Pesquisa e Filtros**: Ferramenta de pesquisa com busca rápida e filtragem de exercícios.
 - **Modo Claro/Escuro**: O usuário pode alternar entre temas claro e escuro.
 - **Escolha de Tema Personalizado**: Opções de temas coloridos para personalizar a aparência do site.
