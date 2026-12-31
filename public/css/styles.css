@@ -699,15 +699,6 @@ body {
     outline-offset: 2px;
 }
 
-.exercise-card .exercise-animation-credit {
-    font-size: 0.75rem;
-    text-align: center;
-}
-
-.exercise-animation-credit a {
-    color: inherit;
-}
-
 .exercise-card h3 {
     color: var(--text-light);
     font-size: 1.15rem;

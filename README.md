@@ -7,7 +7,7 @@ Este projeto visa auxiliar iniciantes em musculação a descobrir novos exercíc
 ## Funcionalidades
 
 - **Biblioteca de Exercícios**: Visualização de uma lista de exercícios com informações detalhadas.
-- **Animações**: 274 exercícios têm uma animação em 3D, carregada só quando a pessoa pede, com o crédito e a licença no próprio cartão.
+- **Animações**: 274 exercícios têm uma animação em 3D, carregada só quando a pessoa pede.
 - **Pesquisa e Filtros**: Ferramenta de pesquisa com busca rápida e filtragem de exercícios.
 - **Modo Claro/Escuro**: O usuário pode alternar entre temas claro e escuro.
 - **Escolha de Tema Personalizado**: Opções de temas coloridos para personalizar a aparência do site.
@@ -97,7 +97,7 @@ npm test
 
 ## Licença
 
-Distribuído sob a Licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais informações. As animações têm [licenças próprias](https://github.com/MuscleLib/musclelib-api/blob/main/animations/LICENSE.md), que pedem o crédito visível.
+Distribuído sob a Licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais informações. As animações têm licenças próprias: veja os [créditos](CREDITS.md).
 
 ---
 

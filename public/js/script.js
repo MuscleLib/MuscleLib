@@ -87,7 +87,7 @@ const uiText = {
     showPhoto: "Ver foto",
     loadingAnimation: "Carregando...",
     animationError: "Tentar de novo",
-    animationCredit: "Animação",
+    animation: "Animação",
     searchOptions: "Buscar opções...",
     filterError: "Não foi possível carregar os filtros.",
     exerciseError: "Não foi possível carregar os exercícios. Os resultados anteriores foram mantidos.",
@@ -133,7 +133,7 @@ const uiText = {
     showPhoto: "Show photo",
     loadingAnimation: "Loading...",
     animationError: "Try again",
-    animationCredit: "Animation",
+    animation: "Animation",
     searchOptions: "Search options...",
     filterError: "Unable to load filters.",
     exerciseError: "Unable to load exercises. Previous results have been kept.",
@@ -179,7 +179,7 @@ const uiText = {
     showPhoto: "Ver foto",
     loadingAnimation: "Cargando...",
     animationError: "Reintentar",
-    animationCredit: "Animación",
+    animation: "Animación",
     searchOptions: "Buscar opciones...",
     filterError: "No se pudieron cargar los filtros.",
     exerciseError: "No se pudieron cargar los ejercicios. Se conservaron los resultados anteriores.",
@@ -512,32 +512,15 @@ function formatList(value) {
     : getText("none");
 }
 
-function createLink(text, href) {
-    const link = document.createElement('a');
-    link.textContent = text;
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    return link;
-}
-
-// The licenses ask for a visible credit. The project page has the complete list of authors.
-function createAnimationCredit({ author, license, licenseUrl, sourceUrl }) {
-    const creator = author.split(/[\s,]/)[0];
-    const project = sourceUrl.split('/').pop();
-    const credit = document.createElement('p');
-    credit.className = 'exercise-animation-credit';
-    credit.title = author;
-
-    const label = document.createElement('span');
-    label.textContent = `${getText('animationCredit')}: ${creator === project ? '' : `${creator}, `}`;
-    const separator = document.createElement('span');
-    separator.textContent = ', ';
-    [label, createLink(project, sourceUrl), separator, createLink(license, licenseUrl)]
-        .forEach((part) => credit.appendChild(part));
-    return credit;
-}
-
+// Animation credits (complete list in CREDITS.md):
+// - open-exercises-3d (gym-week), https://github.com/yupipi93/open-exercises-3d, CC BY-SA 4.0,
+//   https://creativecommons.org/licenses/by-sa/4.0/. Adapted from Z-Anatomy (Gauthier Kervyn)
+//   and BodyParts3D, (c) The Database Center for Life Science.
+// - MuscleLib, made with human-muscle-rig (c) 2026 Robin Neubauer,
+//   https://github.com/robin38n/human-muscle-rig, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.
+//   Adapted from BodyParts3D, (c) The Database Center for Life Science.
+// The API says which one applies to each exercise, in animation.author and animation.license.
+//
 // The animation is only downloaded, and only moves, when asked for.
 function addAnimation(exerciseCard, imgWrapper, exercise) {
     const { animation } = exercise;
@@ -570,7 +553,7 @@ function addAnimation(exerciseCard, imgWrapper, exercise) {
 
         const nextImage = document.createElement('img');
         nextImage.className = 'exercise-animation';
-        nextImage.alt = `${getText('animationCredit')}: ${normalizeLocalizedValue(exercise.name)}`;
+        nextImage.alt = `${getText('animation')}: ${normalizeLocalizedValue(exercise.name)}`;
         nextImage.onload = () => {
             image = nextImage;
             button.disabled = false;
@@ -588,7 +571,6 @@ function addAnimation(exerciseCard, imgWrapper, exercise) {
 
     showAnimation(false);
     exerciseCard.appendChild(button);
-    exerciseCard.appendChild(createAnimationCredit(animation));
 }
 
 function displayExercises(exercises) {
