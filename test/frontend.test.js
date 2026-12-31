@@ -23,6 +23,10 @@ function createClassList() {
         contains(name) {
             return classes.has(name);
         },
+        toggle(name, force = !classes.has(name)) {
+            classes[force ? 'add' : 'delete'](name);
+            return force;
+        },
     };
 }
 

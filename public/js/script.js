@@ -83,6 +83,11 @@ const uiText = {
     secondaryMuscles: "Músculos secundários",
     none: "Nenhum",
     showInstructions: "Mostrar instruções",
+    showAnimation: "Ver animação",
+    showPhoto: "Ver foto",
+    loadingAnimation: "Carregando...",
+    animationError: "Tentar de novo",
+    animationCredit: "Animação",
     searchOptions: "Buscar opções...",
     filterError: "Não foi possível carregar os filtros.",
     exerciseError: "Não foi possível carregar os exercícios. Os resultados anteriores foram mantidos.",
@@ -124,6 +129,11 @@ const uiText = {
     secondaryMuscles: "Secondary muscles",
     none: "None",
     showInstructions: "Show instructions",
+    showAnimation: "Show animation",
+    showPhoto: "Show photo",
+    loadingAnimation: "Loading...",
+    animationError: "Try again",
+    animationCredit: "Animation",
     searchOptions: "Search options...",
     filterError: "Unable to load filters.",
     exerciseError: "Unable to load exercises. Previous results have been kept.",
@@ -165,6 +175,11 @@ const uiText = {
     secondaryMuscles: "Músculos secundarios",
     none: "Ninguno",
     showInstructions: "Mostrar instrucciones",
+    showAnimation: "Ver animación",
+    showPhoto: "Ver foto",
+    loadingAnimation: "Cargando...",
+    animationError: "Reintentar",
+    animationCredit: "Animación",
     searchOptions: "Buscar opciones...",
     filterError: "No se pudieron cargar los filtros.",
     exerciseError: "No se pudieron cargar los ejercicios. Se conservaron los resultados anteriores.",
@@ -497,6 +512,85 @@ function formatList(value) {
     : getText("none");
 }
 
+function createLink(text, href) {
+    const link = document.createElement('a');
+    link.textContent = text;
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
+}
+
+// The licenses ask for a visible credit. The project page has the complete list of authors.
+function createAnimationCredit({ author, license, licenseUrl, sourceUrl }) {
+    const creator = author.split(/[\s,]/)[0];
+    const project = sourceUrl.split('/').pop();
+    const credit = document.createElement('p');
+    credit.className = 'exercise-animation-credit';
+    credit.title = author;
+
+    const label = document.createElement('span');
+    label.textContent = `${getText('animationCredit')}: ${creator === project ? '' : `${creator}, `}`;
+    const separator = document.createElement('span');
+    separator.textContent = ', ';
+    [label, createLink(project, sourceUrl), separator, createLink(license, licenseUrl)]
+        .forEach((part) => credit.appendChild(part));
+    return credit;
+}
+
+// The animation is only downloaded, and only moves, when asked for.
+function addAnimation(exerciseCard, imgWrapper, exercise) {
+    const { animation } = exercise;
+    let image = null;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'animation-btn';
+    const icon = document.createElement('i');
+    icon.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    button.appendChild(icon);
+    button.appendChild(label);
+
+    const setButton = (iconName, key) => {
+        icon.className = `fas ${iconName}`;
+        label.textContent = getText(key);
+    };
+    const showAnimation = (isShown) => {
+        imgWrapper.classList.toggle('is-animated', isShown);
+        setButton(isShown ? 'fa-image' : 'fa-play', isShown ? 'showPhoto' : 'showAnimation');
+    };
+
+    button.addEventListener('click', () => {
+        if (button.disabled) return;
+        if (image) {
+            showAnimation(!imgWrapper.classList.contains('is-animated'));
+            return;
+        }
+
+        const nextImage = document.createElement('img');
+        nextImage.className = 'exercise-animation';
+        nextImage.alt = `${getText('animationCredit')}: ${normalizeLocalizedValue(exercise.name)}`;
+        nextImage.onload = () => {
+            image = nextImage;
+            button.disabled = false;
+            imgWrapper.appendChild(image);
+            showAnimation(true);
+        };
+        nextImage.onerror = () => {
+            button.disabled = false;
+            setButton('fa-redo', 'animationError');
+        };
+        button.disabled = true;
+        setButton('fa-sync-alt fa-spin', 'loadingAnimation');
+        nextImage.src = `${apiBaseUrl}/api/exercises/${animation.path}`;
+    });
+
+    showAnimation(false);
+    exerciseCard.appendChild(button);
+    exerciseCard.appendChild(createAnimationCredit(animation));
+}
+
 function displayExercises(exercises) {
     const container = document.getElementById('exercises-container');
 
@@ -567,6 +661,7 @@ function displayExercises(exercises) {
             }
 
             exerciseCard.appendChild(imgWrapper);
+            if (exercise.animation) addAnimation(exerciseCard, imgWrapper, exercise);
         }
 
         const name = document.createElement('h3');
