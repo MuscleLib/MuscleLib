@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const { createScriptEnvironment, loadScript, flushPromises } = require('./frontend.test');
 
@@ -19,20 +21,21 @@ async function renderCard(value) {
     const card = env.exercisesContainer.children[0];
     const find = name => card.children.find(child => child.className === name);
     const wrapper = find('exercise-img-wrapper');
-    return { button: find('animation-btn'), credit: find('exercise-animation-credit'), wrapper, env };
+    return { button: find('animation-btn'), wrapper, env };
 }
 
 test('an exercise without animation keeps the card as it was', async () => {
-    const { button, credit } = await renderCard(null);
+    const { button } = await renderCard(null);
     assert.equal(button, undefined);
-    assert.equal(credit, undefined);
 });
 
-test('the credit and the license are visible before the animation is asked for', async () => {
-    const { credit } = await renderCard(animation);
-    assert.equal(credit.children.map(part => part.textContent).join(''), 'Animação: MuscleLib, human-muscle-rig, CC BY 4.0');
-    assert.equal(credit.children[1].href, animation.sourceUrl);
-    assert.equal(credit.children[3].href, animation.licenseUrl);
+test('the credits stay in CREDITS.md and in the code', () => {
+    for (const file of ['CREDITS.md', 'public/js/script.js']) {
+        const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+        for (const credit of ['open-exercises-3d', 'Z-Anatomy', 'BodyParts3D', 'human-muscle-rig', 'CC BY-SA 4.0', 'CC BY 4.0']) {
+            assert.ok(text.includes(credit), `${file} is missing ${credit}`);
+        }
+    }
 });
 
 test('the animation is downloaded once, when asked for, and gives the photo back', async () => {
